@@ -1,41 +1,44 @@
 # Wind along −x
 
-Case with inlet `xmax`, outlet `xmin`. Start files are set for Uref = 3 m/s.
+Case with inlet `xmax`, outlet `xmin`. Start files in `0/` are set for Uref = 3 m/s.
+`0/T_HotDay` and `0/T_ColdNight` are the two thermal states; one of them is
+renamed to `T` before a run.
 
 ## Commands
-
-Run from this folder.
 
 ```sh
 source /opt/openfoam12/etc/bashrc            # path to your OpenFOAM 12
 
-# 1. Mesh (once, about 5 min)
+# 1. Mesh (once, in this folder, about 5 min)
 blockMesh                > log.blockMesh
 surfaceFeatures          > log.surfaceFeatures
 snappyHexMesh -overwrite > log.snappyHexMesh
 checkMesh                > log.checkMesh     # expect 1028880 cells, 1 skewed face
 
-# 2. Thermal state (pick one)
-cp 0.hot/T_hot 0/T
-# cp 0.cold/T_cold 0/T
+# 2. Copy the meshed folder for this case, outside the repository
+mkdir -p ~/runs && cp -r . ~/runs/U3_hot_windMinusX
+cd ~/runs/U3_hot_windMinusX
 
-# 3. Wind speed: edit Uref in 0/U, 0/k, 0/epsilon (see the comments in each file)
+# 3. Thermal state: keep one, remove the other
+mv 0/T_HotDay 0/T && rm 0/T_ColdNight        # hot (day)
+# mv 0/T_ColdNight 0/T && rm 0/T_HotDay      # cold (night)
 
-# 4. Run, 4000 iterations, in parallel on 8 cores
+# 4. Wind speed: edit Uref in 0/U, 0/k, 0/epsilon (see the comments in each file)
+
+# 5. Run, 4000 iterations, in parallel on 8 cores
 decomposePar                     > log.decomposePar
 mpirun -np 8 foamRun -parallel   > log.foamRun
 reconstructPar                   > log.reconstructPar
 ```
 
-- Do steps 2 and 3 before `decomposePar`, which splits whatever is in `0/`.
+- One copy per case: the run restarts from the latest time folder, so a
+  finished folder will not rerun.
+- Do steps 3 and 4 before `decomposePar`, which splits whatever is in `0/`.
 - Another core count: change `numberOfSubdomains` in `system/decomposeParDict`
   and `-np` to match. Serial: skip decomposePar/reconstructPar and run
   `foamRun > log.foamRun`.
 - The mesh is identical in both folders. Instead of step 1 you can copy it:
   `cp -r ../windPlusX/constant/polyMesh constant/`
-- The run restarts from the latest time folder. For each new case, copy this
-  folder after meshing to a location outside the repository
-  (e.g. `cp -r . ~/runs/U5_hot`) and run there.
 
 ## Results
 
@@ -48,3 +51,4 @@ reconstructPar                   > log.reconstructPar
 
 Thesis values are the mean of the probe rows at iterations 3100–4000, minus
 293 K. Check for 3 m/s, hot: mean +2.401 K, least (69, 11) +1.11 K, most (69, 25) +4.49 K.
+
