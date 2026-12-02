@@ -13,8 +13,9 @@ buoyancy. It reports the air-temperature departure from the 293 K inflow at
 | `windMinusX/` | −x | xmax | xmin |
 
 Both folders are complete cases with the same mesh, solver settings and
-geometry. Only the inlet/outlet boundary conditions in `0/` and in
-`0.hot`/`0.cold` differ. Each folder has its own README with the commands.
+geometry. Only the inlet/outlet boundary conditions in `0/` differ (`U`, `k`,
+`epsilon`, `p`, `T_HotDay`, `T_ColdNight`). Each folder has its own README with
+the commands.
 
 ## Case matrix (16 runs)
 
@@ -22,7 +23,7 @@ geometry. Only the inlet/outlet boundary conditions in `0/` and in
 |---|---|---|
 | Wind speed Uref (at 90 m) | 1, 3, 5, 8 m/s | `Uref` in `0/U`, `0/k`, `0/epsilon` (files are set for 3 m/s) |
 | Wind direction | +x, −x | choice of folder |
-| Thermal state | hot, cold | copy `0.hot/T_hot` or `0.cold/T_cold` to `0/T` |
+| Thermal state | hot (day), cold (night) | rename `0/T_HotDay` or `0/T_ColdNight` to `0/T` |
 
 ## Requirements
 
