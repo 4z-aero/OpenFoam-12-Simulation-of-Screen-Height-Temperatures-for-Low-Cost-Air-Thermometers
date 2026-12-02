@@ -49,6 +49,6 @@ reconstructPar                   > log.reconstructPar
 | Vertical profiles at y = 20 m | `postProcessing/vstack/0/` |
 | Planes (VTK, open in ParaView) | `postProcessing/Tplane`, `Tplane_upper`, `Vplane_streamwise`, `Vplane_spanwise` |
 
-Thesis values are the mean of the probe rows at iterations 3100–4000, minus
+Study values are the mean of the probe rows at iterations 3100–4000, minus
 293 K. Check for 3 m/s, hot: mean +2.401 K, least (69, 11) +1.11 K, most (69, 25) +4.49 K.
 
