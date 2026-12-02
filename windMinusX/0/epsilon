@@ -1,0 +1,60 @@
+FoamFile 
+{ 
+	format ascii; 
+	class volScalarField; 
+	location "0"; 
+	object epsilon; 
+}
+// Dissipation rate [m2/s3].
+//
+// Inlet: epsilon = u*^3 / (kappa (z + z0)), decreasing with height; u* as in k.
+//
+// Where 0.000881596 comes from (start-up value only, Uref = 3 m/s):
+//   u* = 0.41*3 / ln(90.03/0.03) = 0.1536 m/s
+//   epsilon(z = 10 m) = 0.1536^3 / (0.41 * (10 + 0.03)) = 0.000881596 m2/s3
+//   i.e. the inlet profile sampled at 10 m (anemometer height).
+// The real inlet profile runs from about 0.006 at z = 1.5 m to 0.0001 at z = 90 m.
+// This file is set for Uref = 3 m/s, wind along -x (inlet xmax, outlet xmin).
+//
+// TO CHANGE THE WIND SPEED:
+//   1. Uref in the xmax block below -> same number as in U and k
+//      (the inlet recomputes epsilon from it; this is what matters)
+//   2. Optional start-up values (convergence speed only): replace 0.000881596 on
+//      every line that holds it (5 places) with the table value.
+//      Value at z = 10 m scales with Uref^3.
+//
+//   Uref [m/s]   1            3            5            8
+//   epsilon      3.26517e-05  0.000881596  0.00408146   0.0167177
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 2 -3 0 0 0 0];
+
+internalField   uniform 0.000881596;
+
+boundaryField
+{
+    xmax
+    {
+        type            atmBoundaryLayerInletEpsilon;
+        flowDir         (-1 0 0);
+        zDir            (0 0 1);
+        Uref            3.0;
+        Zref            90.0;
+        z0              uniform 0.03;
+        zGround         uniform 0.0;
+        d               uniform 0.0;
+        value           uniform 0.000881596;
+    }
+    xmin
+    {
+        type            inletOutlet;
+        inletValue      uniform 0.000881596;
+        value           uniform 0.000881596;
+    }
+    "(ymin|ymax|top)" { type slip; }
+    "(ground|buildings|trees|hedges|cars)"
+    {
+        type            epsilonWallFunction;
+        value           uniform 0.000881596;
+    }
+}

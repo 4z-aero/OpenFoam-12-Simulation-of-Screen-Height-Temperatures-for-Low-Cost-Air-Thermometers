@@ -1,0 +1,68 @@
+FoamFile 
+{ 
+	format ascii; 
+	class volScalarField; 
+	location "0"; 
+	object k; 
+}
+// Turbulent kinetic energy [m2/s2].
+//
+// Value: k = u*^2 / sqrt(Cmu), the equilibrium log-law (Richards & Hoxey) level
+//   u* = kappa*Uref / ln((Zref+z0)/z0) = 0.41*3 / ln(90.03/0.03) = 0.1536 m/s
+//   k  = 0.1536^2 / sqrt(0.09) = 0.078665 m2/s2        (Cmu = 0.09 in the inlet BC)
+// Constant with height. This file is set for Uref = 3 m/s, wind along -x (inlet xmax, outlet xmin).
+//
+// TO CHANGE THE WIND SPEED:
+//   1. Uref in the xmax block below -> same number as in U and epsilon
+//      (the inlet recomputes k from it; this is what matters)
+//   2. Optional start-up values (convergence speed only): replace 0.078665 on
+//      every line that holds it (5 places) with the table value.
+//      k scales with Uref^2.
+//
+//   Uref [m/s]   1          3          5          8
+//   k            0.008741   0.078665   0.218514   0.559396
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 2 -2 0 0 0 0];
+
+// Starting guess for the whole domain; does not affect the converged result.
+internalField   uniform 0.078665;
+
+boundaryField
+{
+    // Inlet: ABL profile computed from Uref, Zref, z0 (sets k above).
+    // Zref = 90 m (domain top), z0 = 0.03 m (grass-like approach terrain),
+    // zGround/d = 0 (flat ground, no displacement height).
+    xmax
+    {
+        type            atmBoundaryLayerInletK;
+        flowDir         (-1 0 0);
+        zDir            (0 0 1);
+        Uref            3.0;
+        Zref            90.0;
+        z0              uniform 0.03;
+        zGround         uniform 0.0;
+        d               uniform 0.0;
+        value           uniform 0.078665;
+    }
+
+    // Outlet: zero gradient for outflow; inletValue is used only if flow
+    // re-enters (same as the inlet level).
+    xmin
+    {
+        type            inletOutlet;
+        inletValue      uniform 0.078665;
+        value           uniform 0.078665;
+    }
+
+    // Sides and top: no flux through the boundary.
+    "(ymin|ymax|top)" { type slip; }
+
+    // All solid surfaces: wall function (zero-gradient k at the wall);
+    // the value is a placeholder overwritten by the solver.
+    "(ground|buildings|trees|hedges|cars)"
+    {
+        type            kqRWallFunction;
+        value           uniform 0.078665;
+    }
+}

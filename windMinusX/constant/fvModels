@@ -1,0 +1,116 @@
+FoamFile 
+{ 
+	version 2.0; 
+	format ascii; 
+	class dictionary; 
+	location "constant"; 
+	object fvModels; 
+}
+// Boussinesq buoyancy as coded sources (OpenFOAM 12 has none for incompressibleFluid).
+//   momentum:  F  = -beta (T - Tref) g
+//   k:         +Gb
+//   epsilon:   +C1eps C3eps (eps/k) Gb,   Gb = beta (nut/Prt) (g . grad T)
+// beta = 1/Tref, Tref = 293 K (= inlet air), Prt = 0.85.
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+boussinesqBuoyancy
+{
+    type            coded;
+    selectionMode   all;
+    field           U;
+    name            boussinesqSource;
+
+    codeAddSup
+    #{
+        const volScalarField& T = mesh().lookupObject<volScalarField>("T");
+        const scalarField& V = mesh().V();
+        vectorField& Usource = eqn.source();
+
+        const scalar beta = 0.00341296928;      // 1/K
+        const scalar Tref = 293.0;              // K
+        const vector g(0, 0, -9.81);
+
+        forAll(Usource, i)
+        {
+            const vector Fb = -beta*(T[i] - Tref)*g;
+            Usource[i] -= Fb*V[i];
+        }
+    #};
+}
+
+GbTurbK
+{
+    type            coded;
+    selectionMode   all;
+    field           k;
+    name            GbK;
+
+    codeInclude
+    #{
+        #include "fvmSup.H"
+        #include "fvcGrad.H"
+    #};
+
+    codeAddSup
+    #{
+        const dimensionedScalar beta("beta", dimless/dimTemperature, 0.00341296928);
+        const dimensionedScalar Prt ("Prt",  dimless, 0.85);
+        const dimensionedVector g   ("g",    dimLength/sqr(dimTime), vector(0, 0, -9.81));
+
+        const volScalarField& T   = mesh().lookupObject<volScalarField>("T");
+        const volScalarField& nut = mesh().lookupObject<volScalarField>("nut");
+        const volScalarField& k   = mesh().lookupObject<volScalarField>("k");
+
+        const dimensionedScalar kMin("kMin", k.dimensions(), 1e-8);
+
+        const volScalarField Gb(beta*(nut/Prt)*(g & fvc::grad(T)));
+
+        eqn -= fvm::SuSp(-Gb/max(k, kMin), k);
+    #};
+}
+
+GbTurbEpsilon
+{
+    // C1eps = 1.44 (constant, as in buoyantKEpsilon).
+    // C3eps = tanh(|v|/u), Henkes et al. (1991): v, u = velocity parallel and
+    // perpendicular to gravity.
+
+    type            coded;
+    selectionMode   all;
+    field           epsilon;
+    name            GbEpsilon;
+
+    codeInclude
+    #{
+        #include "fvmSup.H"
+        #include "fvcGrad.H"
+    #};
+
+    codeAddSup
+    #{
+        const dimensionedScalar C1eps("C1eps", dimless, 1.44);
+        const dimensionedScalar beta ("beta",  dimless/dimTemperature, 0.00341296928);
+        const dimensionedScalar Prt  ("Prt",   dimless, 0.85);
+        const dimensionedVector g    ("g",     dimLength/sqr(dimTime), vector(0, 0, -9.81));
+
+        const volVectorField& U       = mesh().lookupObject<volVectorField>("U");
+        const volScalarField& T       = mesh().lookupObject<volScalarField>("T");
+        const volScalarField& nut     = mesh().lookupObject<volScalarField>("nut");
+        const volScalarField& k       = mesh().lookupObject<volScalarField>("k");
+        const volScalarField& epsilon = mesh().lookupObject<volScalarField>("epsilon");
+
+        const dimensionedScalar kMin("kMin", k.dimensions(), 1e-8);
+
+        const vector gHat(g.value()/mag(g.value()));
+        const volScalarField v(gHat & U);
+        const volScalarField u
+        (
+            mag(U - gHat*v) + dimensionedScalar(dimVelocity, small)
+        );
+        const volScalarField C3(tanh(mag(v)/u));
+
+        const volScalarField Gb(beta*(nut/Prt)*(g & fvc::grad(T)));
+
+        eqn -= fvm::SuSp(-C1eps*C3*Gb/max(k, kMin), epsilon);
+    #};
+}

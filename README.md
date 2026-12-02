@@ -1,2 +1,40 @@
-# OpenFoam-12-Simulation-of-Screen-Height-Temperatures-for-Low-Cost-Air-Thermometers
-OpenFOAM 12 neighbourhood-scale RANS CFD framework for siting low-cost air thermometers and Stevenson screens. Build a site from modular buildings, lawns, trees, hedges and vehicles with prescribed surface temperatures; rank screen-height bias across wind cases to find the least-influenced location. Used as siting guide, not temperature predictor.
+# Neighbourhood CFD for air-temperature sensor siting (OpenFOAM 12)
+
+Steady RANS model of a 100 × 40 m neighbourhood (buildings, trees, hedges, cars,
+lawn, stone, asphalt) with prescribed surface temperatures and Boussinesq
+buoyancy. It reports the air-temperature departure from the 293 K inflow at
+100 candidate sensor positions at screen height (z = 1.5 m).
+
+## Folders
+
+| Folder | Wind direction | Inlet | Outlet |
+|---|---|---|---|
+| `windPlusX/` | +x | xmin | xmax |
+| `windMinusX/` | −x | xmax | xmin |
+
+Both folders are complete cases with the same mesh, solver settings and
+geometry. Only the inlet/outlet boundary conditions in `0/` and in
+`0.hot`/`0.cold` differ. Each folder has its own README with the commands.
+
+## Case matrix (16 runs)
+
+| Setting | Values | Where it's set |
+|---|---|---|
+| Wind speed Uref (at 90 m) | 1, 3, 5, 8 m/s | `Uref` in `0/U`, `0/k`, `0/epsilon` (files are set for 3 m/s) |
+| Wind direction | +x, −x | choice of folder |
+| Thermal state | hot, cold | copy `0.hot/T_hot` or `0.cold/T_cold` to `0/T` |
+
+## Requirements
+
+OpenFOAM 12 (openfoam.org), including its C++ compiler: the buoyancy sources
+(`constant/fvModels`) and the ground temperature condition (`T`) are coded and
+compile automatically on the first run.
+
+## Check
+
+3 m/s, hot. Mean of the probe values over iterations 3100–4000, minus 293 K:
+
+| | Mean ΔT | Least influenced | Most influenced |
+|---|---|---|---|
+| +x | +2.584 K | (51, 11) +0.93 K | (69, 23) +5.05 K |
+| −x | +2.401 K | (69, 11) +1.11 K | (69, 25) +4.49 K |

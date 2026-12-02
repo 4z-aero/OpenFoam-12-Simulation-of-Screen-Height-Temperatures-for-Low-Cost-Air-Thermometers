@@ -1,0 +1,19 @@
+FoamFile 
+{ 
+	format ascii; 
+	class dictionary; 
+	location "constant"; 
+	object momentumTransport; 
+}
+// Realizable k-epsilon (Shih et al. 1995), OpenFOAM 12 default coefficients:
+// A0 4.0, C2 1.9, sigmak 1.0, sigmaEps 1.2. Cmu and C1 are computed, not set.
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+simulationType  RAS;
+
+RAS
+{
+    model           realizableKE;
+    turbulence      on;
+    printCoeffs     on;
+}

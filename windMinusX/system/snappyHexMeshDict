@@ -1,0 +1,92 @@
+FoamFile 
+{ 
+	version 2.0; 
+	format ascii; 
+	class dictionary; 
+	object snappyHexMeshDict; 
+}
+// Cuts the obstacles into the background mesh and refines around them.
+// Result: 1 028 880 cells (see log.checkMesh).
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+castellatedMesh true;
+snap            true;
+addLayers       false;    // no prism layers; wall functions used
+
+geometry
+{
+    buildings { type triSurfaceMesh; file "buildings.stl"; }
+    trees     { type triSurfaceMesh; file "trees.stl";     }
+    hedges    { type triSurfaceMesh; file "hedges.stl";    }
+    cars      { type triSurfaceMesh; file "cars.stl";      }
+
+    nbhoodBox { type searchableBox; min (-15 -10 0); max (120 50 30); }   // 1 m zone
+    pedBox    { type searchableBox; min ( -5  -5 0); max (105 45  6); }   // 0.5 m zone, uniform at sensor height
+}
+
+castellatedMeshControls
+{
+    maxLocalCells   400000;
+    maxGlobalCells  3000000;
+    minRefinementCells 10;
+    nCellsBetweenLevels 3;
+
+    features
+    (
+        { file "buildings.eMesh"; level 2; }
+        { file "cars.eMesh";      level 2; }
+        { file "hedges.eMesh";    level 2; }
+        { file "trees.eMesh";     level 2; }
+    );
+
+    refinementSurfaces    // all obstacles at 0.5 m
+    {
+        buildings { level (2 2); patchInfo { type wall; } }
+        cars      { level (2 2); patchInfo { type wall; } }
+        hedges    { level (2 2); patchInfo { type wall; } }
+        trees     { level (2 2); patchInfo { type wall; } }
+    }
+
+    refinementRegions
+    {
+        nbhoodBox { mode inside; levels ((1E15 1)); }   // 1.0 m
+        pedBox    { mode inside; levels ((1E15 2)); }   // 0.5 m
+    }
+
+    resolveFeatureAngle 30;
+    locationInMesh (-50 20 50);
+    allowFreeStandingZoneFaces true;
+}
+
+snapControls
+{
+    nSmoothPatch    3;
+    tolerance       4.0;
+    nSolveIter      300;
+    nRelaxIter      5;
+    nFeatureSnapIter 10;
+    implicitFeatureSnap false;
+    explicitFeatureSnap true;
+    multiRegionFeatureSnap false;
+}
+
+addLayersControls     // inactive (addLayers false)
+{
+    relativeSizes true; layers {} expansionRatio 1.2;
+    finalLayerThickness 0.5; minThickness 0.1; nGrow 0;
+    featureAngle 60; nRelaxIter 3; nSmoothSurfaceNormals 1;
+    nSmoothNormals 3; nSmoothThickness 10; maxFaceThicknessRatio 0.5;
+    maxThicknessToMedialRatio 0.3; minMedianAxisAngle 90;
+    nBufferCellsNoExtrude 0; nLayerIter 50;
+}
+
+meshQualityControls
+{
+    maxNonOrtho 65; maxBoundarySkewness 20; maxInternalSkewness 4;
+    maxConcave 80; minVol 1e-13; minTetQuality 1e-15; minArea -1;
+    minTwist 0.02; minDeterminant 0.001; minFaceWeight 0.05;
+    minVolRatio 0.01; minTriangleTwist -1;
+    nSmoothScale 4; errorReduction 0.75;
+}
+
+mergeTolerance 1e-6;

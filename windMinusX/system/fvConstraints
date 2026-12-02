@@ -1,0 +1,18 @@
+FoamFile 
+{ 
+	version 2.0; 
+	format ascii; 
+	class dictionary; 
+	object fvConstraints; 
+}
+// Safety clamp on T; never active in a converged case.
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+limitT
+{
+    type            limitTemperature;
+    select          all;
+    field           T;
+    min             253;
+    max             353;
+}
