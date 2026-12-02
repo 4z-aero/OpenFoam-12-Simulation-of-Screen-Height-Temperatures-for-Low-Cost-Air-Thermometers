@@ -1,0 +1,13 @@
+FoamFile 
+{ 
+	format ascii; 
+	class dictionary; 
+	location "system"; 
+	object decomposeParDict; 
+}
+// Parallel decomposition. Set to your core count.
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+numberOfSubdomains 8;
+
+method          scotch;

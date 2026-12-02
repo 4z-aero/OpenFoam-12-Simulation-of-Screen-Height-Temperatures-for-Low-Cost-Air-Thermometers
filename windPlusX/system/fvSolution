@@ -1,0 +1,52 @@
+FoamFile 
+{ 
+	format ascii; 
+	class dictionary; 
+	location "system"; 
+	object fvSolution; 
+}
+// Linear solvers and SIMPLE settings.
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+solvers
+{
+    p
+    {
+        solver          GAMG;
+        smoother        GaussSeidel;
+        tolerance       1e-7;
+        relTol          0.05;
+    }
+
+    "(U|k|epsilon|T)"
+    {
+        solver          smoothSolver;
+        smoother        symGaussSeidel;
+        tolerance       1e-8;
+        relTol          0.1;
+    }
+}
+
+SIMPLE
+{
+    nNonOrthogonalCorrectors 2;
+
+    residualControl
+    {
+        p               1e-4;
+        U               1e-5;
+        "(k|epsilon)"   1e-5;
+    }
+}
+
+relaxationFactors
+{
+    fields    { p 0.3; }
+    equations
+    {
+        U        0.7;
+        k        0.7;
+        epsilon  0.7;
+        T        0.7;
+    }
+}

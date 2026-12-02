@@ -1,0 +1,21 @@
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      p;
+}
+// Kinematic pressure. Fixed at the outlet.
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+dimensions      [0 2 -2 0 0 0 0];
+internalField   uniform 0;
+
+boundaryField
+{
+    xmin   { type zeroGradient; }
+    xmax  { type fixedValue; value uniform 0; }
+    "(ymin|ymax|top)" { type slip; }
+    "(ground|buildings|trees|hedges|cars)" { type zeroGradient; }
+}

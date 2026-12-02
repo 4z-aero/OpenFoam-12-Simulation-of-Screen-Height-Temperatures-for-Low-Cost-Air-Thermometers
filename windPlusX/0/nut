@@ -1,0 +1,43 @@
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      nut;
+}
+// Turbulent viscosity. Rough-wall functions, sand-grain height Ks, Cs = 0.5.
+// Cars are smooth.
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+dimensions      [0 2 -1 0 0 0 0];
+internalField   uniform 0;
+
+boundaryField
+{
+    xmin   { type calculated; value uniform 0; }
+    xmax  { type calculated; value uniform 0; }
+    "(ymin|ymax|top)" { type calculated; value uniform 0; }
+    ground
+    {
+        type            nutkRoughWallFunction;
+        Ks              uniform 0.05;
+        Cs              uniform 0.5;
+        value           uniform 0;
+    }
+    buildings
+    {
+        type            nutkRoughWallFunction;
+        Ks              uniform 0.02;
+        Cs              uniform 0.5;
+        value           uniform 0;
+    }
+    "(trees|hedges)"
+    {
+        type            nutkRoughWallFunction;
+        Ks              uniform 0.1;
+        Cs              uniform 0.5;
+        value           uniform 0;
+    }
+    cars    { type nutkWallFunction; value uniform 0; }
+}

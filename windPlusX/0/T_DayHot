@@ -1,0 +1,67 @@
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "0";
+    object      T;
+}
+// Temperature, hot (DAY) state. Copy to 0/T before running.
+// Inflow air at 293 K. Surfaces at fixed temperatures; ground zoned by material
+// inside the neighbourhood (0-100 m x 0-40 m), 293 K beyond test domain.
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+dimensions      [0 0 0 1 0 0 0];
+internalField   uniform 293.0;
+
+boundaryField
+{
+    xmax   { type fixedValue; value uniform 293.0; }
+    xmin
+    {
+        type            inletOutlet;
+        inletValue      uniform 293.0;
+        value           uniform 293.0;
+    }
+    "(ymin|ymax|top)" { type zeroGradient; }
+
+    ground
+    {
+        type            codedFixedValue;
+        value           uniform 293.0;
+        name            groundTZoning;
+        code
+        #{
+            const vectorField& Cf = patch().Cf();
+            scalarField Tv(patch().size(), 293.0);
+            forAll(Cf, i)
+            {
+                const scalar x = Cf[i].x();
+                const scalar y = Cf[i].y();
+                if (x >= 0 && x <= 100 && y >= 0 && y <= 40)
+                {
+                    Tv[i] = 303.0;   // default inside neighborhood: lawn
+
+                    // stone: (2,3), col 4 walkpath, (5,3)(6,3) elbow,
+                    //        4-storey south strip, house-cluster block
+                    if ( (x>=20 && x<=30 && y>=30 && y<=40)
+                      || (x>=40 && x<=50)
+                      || (x>=50 && x<=70 && y>=30 && y<=40)
+                      || (x>=0  && x<=30 && y>=9.5 && y<=10)
+                      || (x>=70 && x<=90 && y>=20 && y<=40) )
+                    {
+                        Tv[i] = 310.0;
+                    }
+
+                    // asphalt parking (0,3)(1,3)
+                    if (x>=0 && x<=20 && y>=30 && y<=40) { Tv[i] = 318.0; }
+                }
+            }
+            operator==(Tv);
+        #};
+    }
+
+    buildings         { type fixedValue; value uniform 308.0; }
+    "(trees|hedges)"  { type fixedValue; value uniform 298.0; }
+    cars              { type fixedValue; value uniform 313.0; }
+}

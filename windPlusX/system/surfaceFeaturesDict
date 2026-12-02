@@ -1,0 +1,11 @@
+FoamFile 
+{ 
+	format ascii; 
+	class dictionary; 
+	object surfaceFeaturesDict; 
+}
+// Extracts feature edges from the STLs for snappyHexMesh.
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+surfaces ("buildings.stl" "trees.stl" "hedges.stl" "cars.stl");
+includedAngle 150;
