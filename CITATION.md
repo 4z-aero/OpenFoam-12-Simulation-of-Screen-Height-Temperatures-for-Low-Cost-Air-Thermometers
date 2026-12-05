@@ -14,15 +14,14 @@ Université Catholique de Louvain, École polytechnique de Louvain].
 **BibTeX**
 
 ```bibtex
-@mastersthesis{MuthuvelNalanthMuthuvel2026,
+@mastersthesis{Vishva2026,
   author  = {Vishva, Nalanth Muthuvel},
-  title   = {\[	Neighbourhood-Scale CFD Simulation of Screen-Height Temperature Bias for the Siting of Low-Cost Air-Temperature Sensors]},
-  school  = {Universit{\\'e} catholique de Louvain, {\\'E}cole polytechnique de Louvain},
+  title   = {Neighbourhood-Scale {CFD} Simulation of Screen-Height Temperature Bias for the Siting of Low-Cost Air-Temperature Sensors},
+  school  = {Universit{\'e} catholique de Louvain, {\'E}cole polytechnique de Louvain},
   address = {Louvain-la-Neuve, Belgium},
   year    = {2026},
   type    = {Master's thesis, TFM-ASA},
-  note    = {Supervisor: Prof. Francesco Contino},
-  
+  note    = {Supervisor: Prof. Francesco Contino}
 }
 ```
 
@@ -36,11 +35,11 @@ sensor siting (OpenFOAM 12)* \[Computer software]. https://github.com/4z-aero/Op
 **BibTeX**
 
 ```bibtex
-@misc{MuthuvelNalanthMuthuvel2026code,
+@misc{Vishva2026code,
   author       = {Vishva, Nalanth Muthuvel},
   title        = {Neighbourhood {CFD} for air-temperature sensor siting ({OpenFOAM} 12)},
   year         = {2026},
-  howpublished = {\\url{\https://github.com/4z-aero/OpenFoam-12-Simulation-of-Screen-Height-Temperatures-for-Low-Cost-Air-Thermometers}},
+  howpublished = {\url{https://github.com/4z-aero/OpenFoam-12-Simulation-of-Screen-Height-Temperatures-for-Low-Cost-Air-Thermometers}},
   note         = {OpenFOAM 12 case files accompanying the thesis}
 }
 ```
