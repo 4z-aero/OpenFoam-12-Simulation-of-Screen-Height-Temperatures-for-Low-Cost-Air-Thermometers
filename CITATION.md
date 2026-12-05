@@ -40,7 +40,7 @@ sensor siting (OpenFOAM 12)* \[Computer software]. https://github.com/4z-aero/Op
   author       = {Vishva, Nalanth Muthuvel},
   title        = {Neighbourhood {CFD} for air-temperature sensor siting ({OpenFOAM} 12)},
   year         = {2026},
-  howpublished = {\\url{\[GitHub repository URL]}},
+  howpublished = {\\url{\https://github.com/4z-aero/OpenFoam-12-Simulation-of-Screen-Height-Temperatures-for-Low-Cost-Air-Thermometers}},
   note         = {OpenFOAM 12 case files accompanying the thesis}
 }
 ```
