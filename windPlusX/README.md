@@ -9,7 +9,7 @@ renamed to `T` before a run.
 ```sh
 source /opt/openfoam12/etc/bashrc            # path to your OpenFOAM 12
 
-# 1. Mesh (once, in this folder, about 5 min)
+# 1. Mesh (once, in this folder)
 blockMesh                > log.blockMesh
 surfaceFeatures          > log.surfaceFeatures
 snappyHexMesh -overwrite > log.snappyHexMesh
