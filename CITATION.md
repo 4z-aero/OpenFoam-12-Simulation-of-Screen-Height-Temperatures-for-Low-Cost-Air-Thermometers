@@ -46,5 +46,5 @@ sensor siting (OpenFOAM 12)* \[Computer software]. https://github.com/4z-aero/Op
 
 ## Acknowledgements
 
-Supervisor: Prof. Francesco Contino. Reader: Dr. Adrian Walsh.
+Supervisor: Prof. Francesco Contino. Readers: Dr. Adrian Walsh, Prof. Yann Bartosiewicz.
 
