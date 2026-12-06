@@ -6,7 +6,7 @@ buoyancy. It reports the air-temperature departure from the 293 K inflow at
 100 candidate sensor positions at screen height (z = 1.5 m), and ranks them by
 how little their surroundings influence the air a sensor would read.
 
-Case files for the M.Sc. thesis *Neighbourhood-Scale CFD Simulation of
+Case files for the Master's thesis *Neighbourhood-Scale CFD Simulation of
 Screen-Height Temperature Bias for the Siting of Low-Cost Air-Temperature
 Sensors* (UCLouvain, 2026; supervisor Prof. Francesco Contino).
 
