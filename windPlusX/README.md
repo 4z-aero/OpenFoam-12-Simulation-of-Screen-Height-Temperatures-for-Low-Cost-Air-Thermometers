@@ -13,7 +13,7 @@ source /opt/openfoam12/etc/bashrc            # path to your OpenFOAM 12
 blockMesh                > log.blockMesh
 surfaceFeatures          > log.surfaceFeatures
 snappyHexMesh -overwrite > log.snappyHexMesh
-checkMesh                > log.checkMesh     # expect 1028880 cells, 1 skewed face
+checkMesh                > log.checkMesh     # expect 1028880 cells, 1 skewed face, 1 failed check is expected.
 
 # 2. Copy the meshed folder for this case, outside the repository
 mkdir -p ~/runs && cp -r . ~/runs/U3_hot_windPlusX
